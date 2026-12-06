@@ -9,24 +9,12 @@ jobs:
   check-in:
     runs-on: self-hosted
     steps:
+      - uses: actions/checkout@v4
+
       - name: Check working directory and files
         shell: pwsh
-        run: |
-          Write-Host "Working directory: $(Get-Location)"
-          Get-ChildItem -Force | Format-Table Mode, Name
+        run: python scripts\runner_checks.py workspace
 
       - name: List local PVER environments
         shell: pwsh
-        run: |
-          $pverRoot = 'D:\workspace\18_ENVS\PVERs'
-          if (-not (Test-Path -LiteralPath $pverRoot -PathType Container)) {
-            throw "PVER directory not found: $pverRoot"
-          }
-
-          $pvers = @(Get-ChildItem -LiteralPath $pverRoot -Directory -Filter 'PVER_*' | Sort-Object Name)
-          Write-Host "PVER environments in $pverRoot ($($pvers.Count)):"
-          if ($pvers.Count -eq 0) {
-            Write-Host "  (none)"
-          } else {
-            $pvers | ForEach-Object { Write-Host "  $($_.Name)" }
-          }
+        run: python scripts\runner_checks.py pvers 'D:\workspace\18_ENVS\PVERs'

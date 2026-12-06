@@ -31,6 +31,13 @@ print(calculator.multiply(4, 5))
 python -m pytest
 ```
 
+## Self-hosted runner checks
+
+The local runner workflow checks out the repository, then runs the Python
+checks in `scripts/runner_checks.py`. The runner must have Python on its PATH.
+The workflow lists PVER directories under `D:\workspace\18_ENVS\PVERs`; update
+that path in the workflow if your environments are elsewhere.
+
 ## Build the package
 
 ```powershell

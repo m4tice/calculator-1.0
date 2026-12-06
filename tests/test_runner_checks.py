@@ -1,0 +1,70 @@
+"""Tests for the self-hosted runner checks."""
+
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+# Resolve the script relative to this test file, regardless of the current directory.
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "runner_checks.py"
+
+
+class TestRunnerChecks(unittest.TestCase):
+    """Exercise the runner checks through their command-line interface."""
+
+    def test_workspace_lists_hidden_and_regular_entries(self):
+        # TemporaryDirectory cleans up the test files when the block exits.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ".hidden").touch()
+            (root / "folder").mkdir()
+            # Run the real CLI with this temporary folder as its working directory.
+            # Use the test's Python interpreter, capture text output, and require success.
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), "workspace"],
+                cwd=root, capture_output=True, text=True, check=True,
+            )
+            self.assertIn(f"Working directory: {root}", result.stdout)
+            self.assertIn("  .hidden\n", result.stdout)
+            self.assertIn("  folder/\n", result.stdout)
+
+    def test_pvers_lists_only_matching_directories(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # Include non-matching entries and create PVERs out of order to check filtering and sorting.
+            (root / "PVER_2").mkdir()
+            (root / "PVER_1").mkdir()
+            (root / "other").mkdir()
+            (root / "PVER_file").touch()
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), "pvers", str(root)],
+                capture_output=True, text=True, check=True,
+            )
+            self.assertEqual(
+                result.stdout,
+                f"PVER environments in {root} (2):\n  PVER_1\n  PVER_2\n",
+            )
+
+    def test_empty_and_missing_pver_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # An existing empty directory should succeed and report zero environments.
+            empty = subprocess.run(
+                [sys.executable, str(SCRIPT), "pvers", str(root)],
+                capture_output=True, text=True, check=True,
+            )
+            self.assertEqual(empty.stdout, f"PVER environments in {root} (0):\n  (none)\n")
+
+            # A missing directory should fail; check=False lets us inspect the error.
+            missing = subprocess.run(
+                [sys.executable, str(SCRIPT), "pvers", str(root / "missing")],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(missing.returncode, 0)
+            self.assertIn("Runner check failed:", missing.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
