@@ -12,5 +12,21 @@ jobs:
       - name: Check working directory and files
         shell: pwsh
         run: |
-          Get-Location
-          Get-ChildItem -Force
+          Write-Host "Working directory: $(Get-Location)"
+          Get-ChildItem -Force | Format-Table Mode, Name
+
+      - name: List local PVER environments
+        shell: pwsh
+        run: |
+          $pverRoot = 'D:\workspace\18_ENVS\PVERs'
+          if (-not (Test-Path -LiteralPath $pverRoot -PathType Container)) {
+            throw "PVER directory not found: $pverRoot"
+          }
+
+          $pvers = @(Get-ChildItem -LiteralPath $pverRoot -Directory -Filter 'PVER_*' | Sort-Object Name)
+          Write-Host "PVER environments in $pverRoot ($($pvers.Count)):"
+          if ($pvers.Count -eq 0) {
+            Write-Host "  (none)"
+          } else {
+            $pvers | ForEach-Object { Write-Host "  $($_.Name)" }
+          }
