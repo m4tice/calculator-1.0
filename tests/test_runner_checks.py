@@ -1,4 +1,6 @@
-"""Tests for the self-hosted runner checks."""
+"""
+Tests for the self-hosted runner checks.
+"""
 
 from pathlib import Path
 import subprocess
@@ -14,9 +16,14 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "runner_checks.py"
 
 
 class TestRunnerChecks(unittest.TestCase):
-    """Exercise the runner checks through their command-line interface."""
+    """
+    Exercise the runner checks through their command-line interface.
+    """
 
     def test_workspace_lists_hidden_and_regular_entries(self):
+        """
+        Verify that the workspace command lists both hidden and regular entries.
+        """
         # TemporaryDirectory cleans up the test files when the block exits.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -33,9 +40,14 @@ class TestRunnerChecks(unittest.TestCase):
             self.assertIn("  folder/\n", result.stdout)
 
     def test_pvers_lists_only_matching_directories(self):
+        """
+        Verify that the pvers command lists only directories matching the PVER pattern.
+        """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            # Include non-matching entries and create PVERs out of order to check filtering and sorting.
+            # Include non-matching entries and
+            # create PVERs out of order
+            # to check filtering and sorting.
             (root / "PVER_2").mkdir()
             (root / "PVER_1").mkdir()
             (root / "PVER_1" / "workunit.db3").touch()
@@ -54,6 +66,9 @@ class TestRunnerChecks(unittest.TestCase):
             )
 
     def test_pvers_reports_all_invalid_environments(self):
+        """
+        Verify that the pvers command reports all invalid environments.
+        """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "PVER_1").mkdir()
@@ -76,6 +91,9 @@ class TestRunnerChecks(unittest.TestCase):
             self.assertEqual(result.stderr, "")
 
     def test_empty_and_missing_pver_root(self):
+        """
+        Verify that the pvers command handles empty and missing PVER root directories correctly.
+        """
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             # An existing empty directory should succeed and report zero environments.
