@@ -10,7 +10,7 @@ jobs:
     runs-on: self-hosted
     steps:
       - name: Check working directory and files
-        shell: bash
+        shell: pwsh
         run: |
-          pwd
-          ls -la
+          Get-Location
+          Get-ChildItem -Force
