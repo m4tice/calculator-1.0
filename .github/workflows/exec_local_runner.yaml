@@ -1,0 +1,16 @@
+name: PR to Main Check
+
+on:
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  check-in:
+    runs-on: self-hosted
+    steps:
+      - name: Check working directory and files
+        run: |
+          pwd
+          ls -la
