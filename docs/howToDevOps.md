@@ -18,6 +18,7 @@ This repository is a small template for learning how application code becomes a 
 3. Run the local checks from the repository root:
 
    ```powershell
+   python -m pip install ".[dev]"
    python -m pytest
    python -m app.cli add 1 2
    python -m build

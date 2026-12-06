@@ -28,20 +28,25 @@ print(calculator.multiply(4, 5))
 ## Run tests
 
 ```powershell
+python -m pip install ".[dev]"
 python -m pytest
 ```
 
 ## Self-hosted runner checks
 
 The local runner workflow checks out the repository, then runs the Python
-checks in `scripts/runner_checks.py`. The runner must have Python on its PATH.
-The workflow lists PVER directories under `D:\workspace\18_ENVS\PVERs`; update
-that path in the workflow if your environments are elsewhere.
+checks in `scripts/runner_checks.py`. The runner must have Python on its PATH
+and pip installed; the workflow installs the `dev` dependencies, including Colorama,
+before running the checks.
+The workflow lists PVER directories under `D:\workspace\18_ENVS\PVERs` and
+reports whether each contains a `workunit.db3` file directly inside it. Invalid
+PVERs do not fail the step, but an inaccessible or missing parent directory
+does. Update the path in the workflow if your environments are elsewhere.
 
 ## Build the package
 
 ```powershell
-python -m pip install -r requirements.txt
+python -m pip install ".[dev]"
 python -m build
 ```
 
