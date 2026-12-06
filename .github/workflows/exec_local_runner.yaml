@@ -1,5 +1,4 @@
-name: PR to Main Check
-
+name: Execution on Local Runner
 on:
   pull_request:
     branches:
@@ -11,6 +10,7 @@ jobs:
     runs-on: self-hosted
     steps:
       - name: Check working directory and files
+        shell: bash
         run: |
           pwd
           ls -la
