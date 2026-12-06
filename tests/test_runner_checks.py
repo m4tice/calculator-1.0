@@ -6,6 +6,8 @@ import sys
 import tempfile
 import unittest
 
+from colorama import Fore, Style
+
 
 # Resolve the script relative to this test file, regardless of the current directory.
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "runner_checks.py"
@@ -26,7 +28,7 @@ class TestRunnerChecks(unittest.TestCase):
                 [sys.executable, str(SCRIPT), "workspace"],
                 cwd=root, capture_output=True, text=True, check=True,
             )
-            self.assertIn(f"Working directory: {root}", result.stdout)
+            self.assertIn(f"{Fore.CYAN}Working directory: {root}{Style.RESET_ALL}", result.stdout)
             self.assertIn("  .hidden\n", result.stdout)
             self.assertIn("  folder/\n", result.stdout)
 
@@ -36,6 +38,8 @@ class TestRunnerChecks(unittest.TestCase):
             # Include non-matching entries and create PVERs out of order to check filtering and sorting.
             (root / "PVER_2").mkdir()
             (root / "PVER_1").mkdir()
+            (root / "PVER_1" / "workunit.db3").touch()
+            (root / "PVER_2" / "workunit.db3").touch()
             (root / "other").mkdir()
             (root / "PVER_file").touch()
             result = subprocess.run(
@@ -44,8 +48,32 @@ class TestRunnerChecks(unittest.TestCase):
             )
             self.assertEqual(
                 result.stdout,
-                f"PVER environments in {root} (2):\n  PVER_1\n  PVER_2\n",
+                f"{Fore.CYAN}PVER environments in {root} (2):{Style.RESET_ALL}\n"
+                f"  PVER_1: {Fore.GREEN}valid{Style.RESET_ALL}\n"
+                f"  PVER_2: {Fore.GREEN}valid{Style.RESET_ALL}\n",
             )
+
+    def test_pvers_reports_all_invalid_environments(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "PVER_1").mkdir()
+            (root / "PVER_1" / "workunit.db3").touch()
+            (root / "PVER_2").mkdir()
+            (root / "PVER_3" / "workunit.db3").mkdir(parents=True)
+
+            # Report missing files and directories named workunit.db3 as invalid without failing.
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), "pvers", str(root)],
+                capture_output=True, text=True, check=True,
+            )
+            self.assertEqual(
+                result.stdout,
+                f"{Fore.CYAN}PVER environments in {root} (3):{Style.RESET_ALL}\n"
+                f"  PVER_1: {Fore.GREEN}valid{Style.RESET_ALL}\n"
+                f"  PVER_2: {Fore.RED}invalid (missing workunit.db3 file){Style.RESET_ALL}\n"
+                f"  PVER_3: {Fore.RED}invalid (missing workunit.db3 file){Style.RESET_ALL}\n",
+            )
+            self.assertEqual(result.stderr, "")
 
     def test_empty_and_missing_pver_root(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -55,7 +83,10 @@ class TestRunnerChecks(unittest.TestCase):
                 [sys.executable, str(SCRIPT), "pvers", str(root)],
                 capture_output=True, text=True, check=True,
             )
-            self.assertEqual(empty.stdout, f"PVER environments in {root} (0):\n  (none)\n")
+            self.assertEqual(
+                empty.stdout,
+                f"{Fore.CYAN}PVER environments in {root} (0):{Style.RESET_ALL}\n  (none)\n",
+            )
 
             # A missing directory should fail; check=False lets us inspect the error.
             missing = subprocess.run(
